@@ -111,3 +111,46 @@ $$;
 REVOKE ALL ON PROCEDURE book_room(int, int, int, date, date, text[]) FROM PUBLIC;
 GRANT EXECUTE ON PROCEDURE book_room(int, int, int, date, date, text[])
     TO app_write, admin;
+
+
+
+CREATE OR REPLACE PROCEDURE check_in(p_reservation_id bigint)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_status    text;
+    v_check_in  date;
+    v_check_out date;
+BEGIN
+    -- 1. Lock the reservation row
+    SELECT status, check_in, check_out
+    INTO v_status, v_check_in, v_check_out
+    FROM reservation
+    WHERE reservation_id = p_reservation_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Reservation % does not exist', p_reservation_id;
+    END IF;
+
+    -- 2. Only a confirmed reservation can be checked in
+    IF v_status <> 'confirmed' THEN
+        RAISE EXCEPTION 'Reservation % cannot be checked in (status: %)',
+            p_reservation_id, v_status;
+    END IF;
+
+    -- 3. Today must be inside the stay
+    IF current_date < v_check_in OR current_date >= v_check_out THEN
+        RAISE EXCEPTION 'Check-in is not allowed today. Stay: % to %',
+            v_check_in, v_check_out;
+    END IF;
+
+    -- 4. Change the status
+    UPDATE reservation
+    SET status = 'checked_in'
+    WHERE reservation_id = p_reservation_id;
+END;
+$$;
+
+REVOKE ALL ON PROCEDURE check_in(bigint) FROM PUBLIC;
+GRANT EXECUTE ON PROCEDURE check_in(bigint) TO app_write, admin;
