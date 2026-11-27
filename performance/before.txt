@@ -1,0 +1,207 @@
+﻿===== Run 1 =====
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=18747.49..18759.14 rows=100 width=67) (actual time=59.563..67.447 rows=97.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=11432 read=1184 written=13
+   ->  Sort  (cost=17747.47..17747.57 rows=42 width=67) (actual time=53.776..53.781 rows=32.33 loops=3)
+         Sort Key: check_in DESC
+         Sort Method: quicksort  Memory: 28kB
+         Buffers: shared hit=11432 read=1184 written=13
+         Worker 0:  Sort Method: quicksort  Memory: 27kB
+         Worker 1:  Sort Method: quicksort  Memory: 27kB
+         ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=42 width=67) (actual time=1.125..53.430 rows=32.33 loops=3)
+               Filter: (guest_id = 42)
+               Rows Removed by Filter: 333301
+               Buffers: shared hit=11354 read=1184 written=13
+ Planning:
+   Buffers: shared hit=145 read=4
+ Planning Time: 1.767 ms
+ Execution Time: 67.755 ms
+(18 rows)
+
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1049.47..18800.81 rows=41 width=71) (actual time=60.418..68.382 rows=41.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=11646 read=906 written=284
+   ->  Hash Join  (cost=49.47..17796.71 rows=17 width=71) (actual time=47.442..52.296 rows=13.67 loops=3)
+         Hash Cond: (res.room_id = r.room_id)
+         Buffers: shared hit=11646 read=906 written=284
+         ->  Parallel Seq Scan on reservation res  (cost=0.00..17746.33 rows=345 width=67) (actual time=36.947..51.256 rows=277.67 loops=3)
+               Filter: (check_in = '2026-09-07'::date)
+               Rows Removed by Filter: 333056
+               Buffers: shared hit=11636 read=902 written=280
+         ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.946..0.949 rows=250.00 loops=3)
+               Buckets: 1024  Batches: 1  Memory Usage: 18kB
+               Buffers: shared hit=10 read=4 written=4
+               ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.805..0.852 rows=250.00 loops=3)
+                     Recheck Cond: (hotel_id = 1)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=10 read=4 written=4
+                     ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.612..0.612 rows=250.00 loops=3)
+                           Index Cond: (hotel_id = 1)
+                           Index Searches: 3
+                           Buffers: shared hit=6 read=2 written=4
+ Planning:
+   Buffers: shared hit=138 read=7 written=7
+ Planning Time: 2.607 ms
+ Execution Time: 68.611 ms
+(26 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..19286.33 rows=5400 width=67) (actual time=0.649..136.900 rows=5000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12203 read=621 written=130
+   ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=2250 width=67) (actual time=0.645..123.019 rows=1666.67 loops=3)
+         Filter: (special_requests @> '{wheelchair}'::text[])
+         Rows Removed by Filter: 331667
+         Buffers: shared hit=12203 read=621 written=130
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.534 ms
+ Execution Time: 137.483 ms
+(12 rows)
+
+===== Run 2 =====
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=18747.49..18759.14 rows=100 width=67) (actual time=55.491..68.896 rows=97.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12278 read=338
+   ->  Sort  (cost=17747.47..17747.57 rows=42 width=67) (actual time=48.944..48.949 rows=32.33 loops=3)
+         Sort Key: check_in DESC
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=12278 read=338
+         Worker 0:  Sort Method: quicksort  Memory: 28kB
+         Worker 1:  Sort Method: quicksort  Memory: 27kB
+         ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=42 width=67) (actual time=0.658..48.759 rows=32.33 loops=3)
+               Filter: (guest_id = 42)
+               Rows Removed by Filter: 333301
+               Buffers: shared hit=12200 read=338
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 0.871 ms
+ Execution Time: 69.097 ms
+(18 rows)
+
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1049.47..18800.81 rows=41 width=71) (actual time=60.893..68.488 rows=41.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12450 read=102 written=42
+   ->  Hash Join  (cost=49.47..17796.71 rows=17 width=71) (actual time=47.203..50.418 rows=13.67 loops=3)
+         Hash Cond: (res.room_id = r.room_id)
+         Buffers: shared hit=12450 read=102 written=42
+         ->  Parallel Seq Scan on reservation res  (cost=0.00..17746.33 rows=345 width=67) (actual time=40.527..49.936 rows=277.67 loops=3)
+               Filter: (check_in = '2026-09-07'::date)
+               Rows Removed by Filter: 333056
+               Buffers: shared hit=12436 read=102 written=42
+         ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.339..0.342 rows=250.00 loops=3)
+               Buckets: 1024  Batches: 1  Memory Usage: 18kB
+               Buffers: shared hit=14
+               ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.118..0.205 rows=250.00 loops=3)
+                     Recheck Cond: (hotel_id = 1)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=14
+                     ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.070..0.071 rows=250.00 loops=3)
+                           Index Cond: (hotel_id = 1)
+                           Index Searches: 3
+                           Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 1.642 ms
+ Execution Time: 68.550 ms
+(26 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..19286.33 rows=5400 width=67) (actual time=0.856..234.544 rows=5000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12824
+   ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=2250 width=67) (actual time=0.893..214.354 rows=1666.67 loops=3)
+         Filter: (special_requests @> '{wheelchair}'::text[])
+         Rows Removed by Filter: 331667
+         Buffers: shared hit=12824
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.642 ms
+ Execution Time: 235.532 ms
+(12 rows)
+
+===== Run 3 =====
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=18747.49..18759.14 rows=100 width=67) (actual time=49.272..57.675 rows=97.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12616
+   ->  Sort  (cost=17747.47..17747.57 rows=42 width=67) (actual time=42.764..42.769 rows=32.33 loops=3)
+         Sort Key: check_in DESC
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=12616
+         Worker 0:  Sort Method: quicksort  Memory: 27kB
+         Worker 1:  Sort Method: quicksort  Memory: 27kB
+         ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=42 width=67) (actual time=0.798..42.577 rows=32.33 loops=3)
+               Filter: (guest_id = 42)
+               Rows Removed by Filter: 333301
+               Buffers: shared hit=12538
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 1.925 ms
+ Execution Time: 57.908 ms
+(18 rows)
+
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1049.47..18800.81 rows=41 width=71) (actual time=49.171..67.992 rows=41.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12552
+   ->  Hash Join  (cost=49.47..17796.71 rows=17 width=71) (actual time=47.691..50.459 rows=13.67 loops=3)
+         Hash Cond: (res.room_id = r.room_id)
+         Buffers: shared hit=12552
+         ->  Parallel Seq Scan on reservation res  (cost=0.00..17746.33 rows=345 width=67) (actual time=41.934..50.140 rows=277.67 loops=3)
+               Filter: (check_in = '2026-09-07'::date)
+               Rows Removed by Filter: 333056
+               Buffers: shared hit=12538
+         ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.216..0.218 rows=250.00 loops=3)
+               Buckets: 1024  Batches: 1  Memory Usage: 18kB
+               Buffers: shared hit=14
+               ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.090..0.135 rows=250.00 loops=3)
+                     Recheck Cond: (hotel_id = 1)
+                     Heap Blocks: exact=2
+                     Buffers: shared hit=14
+                     ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.049..0.049 rows=250.00 loops=3)
+                           Index Cond: (hotel_id = 1)
+                           Index Searches: 3
+                           Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 1.292 ms
+ Execution Time: 68.077 ms
+(26 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..19286.33 rows=5400 width=67) (actual time=0.711..157.631 rows=5000.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=12824
+   ->  Parallel Seq Scan on reservation  (cost=0.00..17746.33 rows=2250 width=67) (actual time=0.475..142.184 rows=1666.67 loops=3)
+         Filter: (special_requests @> '{wheelchair}'::text[])
+         Rows Removed by Filter: 331667
+         Buffers: shared hit=12824
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.477 ms
+ Execution Time: 158.303 ms
+(12 rows)
+

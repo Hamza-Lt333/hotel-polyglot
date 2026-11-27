@@ -8,8 +8,8 @@ SELECT i, 'Guest', 'Gen' || i, 'guest' || i || '@example.com'
 FROM generate_series(21, 10000) AS i;
 SELECT setval(pg_get_serial_sequence('guest', 'guest_id'), 10000);
 
--- 2) 40 stays per room = 200,000 rows. One stay per 50-day slot: no overlap.
--- Offset (0..45) + length (1..4) never exceeds the slot.
+-- 2) 200 stays per room = 1,000,000 rows. One stay per 10-day slot: no overlap.
+-- Offset (0..5) + length (1..4) never exceeds the slot.
 INSERT INTO reservation (guest_id, room_id, created_by, check_in, check_out,
                          nightly_rate, status, special_requests)
 SELECT 1 + (r.room_id * 31 + s.n * 17) % 10000,
@@ -31,10 +31,10 @@ SELECT 1 + (r.room_id * 31 + s.n * 17) % 10000,
        END
 FROM room r
 JOIN room_type t USING (type_id)
-CROSS JOIN generate_series(0, 40 - 1) AS s(n)
+CROSS JOIN generate_series(0, 200 - 1) AS s(n)
 CROSS JOIN LATERAL (
-    SELECT DATE '2022-01-01' + s.n * 50 + r.room_id % 46 AS d_in,
-           DATE '2022-01-01' + s.n * 50 + r.room_id % 46
+    SELECT DATE '2022-01-01' + s.n * 10 + r.room_id % 6 AS d_in,
+           DATE '2022-01-01' + s.n * 10 + r.room_id % 6
                + 1 + (r.room_id + s.n) % 4 AS d_out
 ) AS d;
 

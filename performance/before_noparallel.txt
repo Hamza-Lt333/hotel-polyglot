@@ -1,0 +1,165 @@
+﻿===== Run 1 =====
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=25041.32..25041.57 rows=100 width=67) (actual time=106.397..106.406 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=12541
+   ->  Seq Scan on reservation  (cost=0.00..25038.00 rows=100 width=67) (actual time=1.025..106.175 rows=97.00 loops=1)
+         Filter: (guest_id = 42)
+         Rows Removed by Filter: 999903
+         Buffers: shared hit=12538
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 0.825 ms
+ Execution Time: 106.534 ms
+(12 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.47..25089.65 rows=41 width=71) (actual time=87.285..101.717 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=12542
+   ->  Seq Scan on reservation res  (cost=0.00..25038.00 rows=829 width=67) (actual time=87.033..101.356 rows=833.00 loops=1)
+         Filter: (check_in = '2026-09-07'::date)
+         Rows Removed by Filter: 999167
+         Buffers: shared hit=12538
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.186..0.189 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.080..0.121 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.046..0.046 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 0.900 ms
+ Execution Time: 101.781 ms
+(22 rows)
+
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..25038.00 rows=5400 width=67) (actual time=0.097..324.820 rows=5000.00 loops=1)
+   Filter: (special_requests @> '{wheelchair}'::text[])
+   Rows Removed by Filter: 995000
+   Buffers: shared hit=12544
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.378 ms
+ Execution Time: 325.682 ms
+(8 rows)
+
+===== Run 2 =====
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=25041.32..25041.57 rows=100 width=67) (actual time=119.533..119.542 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=12541
+   ->  Seq Scan on reservation  (cost=0.00..25038.00 rows=100 width=67) (actual time=1.145..119.165 rows=97.00 loops=1)
+         Filter: (guest_id = 42)
+         Rows Removed by Filter: 999903
+         Buffers: shared hit=12538
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 0.850 ms
+ Execution Time: 119.708 ms
+(12 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.47..25089.65 rows=41 width=71) (actual time=81.787..95.850 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=12542
+   ->  Seq Scan on reservation res  (cost=0.00..25038.00 rows=829 width=67) (actual time=81.535..95.489 rows=833.00 loops=1)
+         Filter: (check_in = '2026-09-07'::date)
+         Rows Removed by Filter: 999167
+         Buffers: shared hit=12538
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.181..0.183 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.074..0.115 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.041..0.042 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 0.844 ms
+ Execution Time: 95.908 ms
+(22 rows)
+
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..25038.00 rows=5400 width=67) (actual time=0.146..298.929 rows=5000.00 loops=1)
+   Filter: (special_requests @> '{wheelchair}'::text[])
+   Rows Removed by Filter: 995000
+   Buffers: shared hit=12544
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.408 ms
+ Execution Time: 299.637 ms
+(8 rows)
+
+===== Run 3 =====
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=25041.32..25041.57 rows=100 width=67) (actual time=108.854..108.870 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=12541
+   ->  Seq Scan on reservation  (cost=0.00..25038.00 rows=100 width=67) (actual time=0.924..108.604 rows=97.00 loops=1)
+         Filter: (guest_id = 42)
+         Rows Removed by Filter: 999903
+         Buffers: shared hit=12538
+ Planning:
+   Buffers: shared hit=149
+ Planning Time: 0.784 ms
+ Execution Time: 109.033 ms
+(12 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.47..25089.65 rows=41 width=71) (actual time=82.662..96.655 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=12542
+   ->  Seq Scan on reservation res  (cost=0.00..25038.00 rows=829 width=67) (actual time=82.389..96.272 rows=833.00 loops=1)
+         Filter: (check_in = '2026-09-07'::date)
+         Rows Removed by Filter: 999167
+         Buffers: shared hit=12538
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.206..0.209 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.074..0.136 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.042..0.042 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=150
+ Planning Time: 1.039 ms
+ Execution Time: 96.729 ms
+(22 rows)
+
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..25038.00 rows=5400 width=67) (actual time=0.150..289.271 rows=5000.00 loops=1)
+   Filter: (special_requests @> '{wheelchair}'::text[])
+   Rows Removed by Filter: 995000
+   Buffers: shared hit=12544
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.297 ms
+ Execution Time: 289.922 ms
+(8 rows)
+
