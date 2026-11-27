@@ -53,3 +53,16 @@ WHERE room_id = 10;
 ## Conclusion
 The second booking waited for the first one to finish and was then rejected.
 Only one reservation was stored.
+
+## Other tests
+Each test ran inside `BEGIN ... ROLLBACK`.
+
+| # | Test | Observed result |
+|---|---|---|
+| T1 | Back-to-back bookings, same room | Both succeed |
+| T2 | Check-out before check-in | Rejected: `Check-out ... must be after check-in ...` |
+| T3 | Room does not exist | Rejected: `Room 99999 does not exist` |
+| T4 | Staff member from another hotel | Rejected: `Staff 3 does not work in the hotel of room 1` |
+| T5 | Room in maintenance | Rejected: `Room 1 is not active` |
+
+After the tests, room 1 was `active` with 0 reservations.
