@@ -154,3 +154,40 @@ $$;
 
 REVOKE ALL ON PROCEDURE check_in(bigint) FROM PUBLIC;
 GRANT EXECUTE ON PROCEDURE check_in(bigint) TO app_write, admin;
+
+
+
+CREATE OR REPLACE PROCEDURE check_out(p_reservation_id bigint)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_status text;
+BEGIN
+    -- 1. Lock the reservation row
+    SELECT status
+    INTO v_status
+    FROM reservation
+    WHERE reservation_id = p_reservation_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Reservation % does not exist', p_reservation_id;
+    END IF;
+
+    -- 2. Only a checked-in guest can check out
+    IF v_status <> 'checked_in' THEN
+        RAISE EXCEPTION 'Reservation % cannot be checked out (status: %)',
+            p_reservation_id, v_status;
+    END IF;
+
+    -- 3. Change the status (the audit trigger logs it)
+    -- Simplified rule: the dates do not change, so the guest
+    -- pays for the whole booked stay.
+    UPDATE reservation
+    SET status = 'checked_out'
+    WHERE reservation_id = p_reservation_id;
+END;
+$$;
+
+REVOKE ALL ON PROCEDURE check_out(bigint) FROM PUBLIC;
+GRANT EXECUTE ON PROCEDURE check_out(bigint) TO app_write, admin;
