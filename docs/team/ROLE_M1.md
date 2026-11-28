@@ -6,9 +6,10 @@ Hotel Management System project. This file is for **M1** only.
 
 | File | Content |
 |---|---|
-| `sql/20_booking.sql` | `is_room_available`, `book_room`, `check_in`, and their execute privileges |
+| `sql/20_booking.sql` | `is_room_available`, `book_room`, `check_in`, `check_out`, and their execute privileges |
 | `sql/21_audit_trigger.sql` | Trigger function and trigger |
 | `tests/m1_concurrency.md` | Steps and results of the concurrent booking test |
+| `tests/m1_check_out.sql` | Booking life cycle tests |
 | `mongo/reviews/seed.js` | Review generation |
 | `mongo/reviews/queries.js` | At least 3 queries, including an aggregation |
 | `docs/m1/report.md`, `slides.md`, `commands.md` | Your report and slide sections, and run commands |
@@ -46,7 +47,7 @@ git push origin main
 | M1 tests | from 2030 onwards |
 
 ### Privileges (the agreement between both parts)
-- `book_room` and `check_in` stay **SECURITY INVOKER** (the default), so that RLS applies to them.
+- `book_room`, `check_in` and `check_out` stay **SECURITY INVOKER** (the default), so that RLS applies to them.
 - Each member grants `EXECUTE` on their own routines, after a `REVOKE` from `PUBLIC`, because PostgreSQL grants it to everyone by default.
 - `SELECT ... FOR UPDATE` on `room` requires the `UPDATE` privilege on at least one column. So M2 grants `UPDATE (status) ON room` to `app_write`. This also lets that role change the room status, so mention this trade-off.
 - The audit function is **SECURITY DEFINER** with a fixed `search_path`, so users need no write privilege on the audit table.
@@ -215,7 +216,7 @@ Call:
 CALL book_room(1, 1, 1, '2030-01-01', '2030-01-05', ARRAY['late_checkin'], NULL);
 ```
 
-## 5. Task 3: `check_in`
+## 5. Task 3: `check_in` and `check_out`
 `check_in(p_reservation_id bigint)`
 - Lock the reservation row with `FOR UPDATE`.
 - Accept only the `confirmed` status.
@@ -232,14 +233,32 @@ ROLLBACK;
 ```
 After M2's data is merged, the room may be occupied today; pick another room of hotel 1.
 
-### Privileges (at the end of `20_booking.sql`)
+### `check_out`
+`check_out(p_reservation_id bigint)`
+- Lock the reservation row with `FOR UPDATE`.
+- Reject a reservation that does not exist.
+- Accept only the `checked_in` status.
+- Change the status to `checked_out`; the audit trigger logs it.
+- Simplified business rule: the dates do not change, so a guest who leaves early still pays for the whole booked stay.
+- It does not call `calculate_bill`; call that function separately to show the bill.
+
+Life cycle: `confirmed` → `check_in` → `checked_in` → `check_out` → `checked_out`
+
+Tests are in `tests/m1_check_out.sql`: check-out before check-in (rejected), the normal cycle (three audit rows once the audit trigger of Task 5 exists), and checking out twice (rejected). Everything is rolled back. Run it as a file, without `ON_ERROR_STOP`, because two errors are intentional:
+```bash
+docker exec -i advdb-postgres psql -U student -d hotel_db < tests/m1_check_out.sql
+```
+
+### Privileges (in `20_booking.sql`)
 ```sql
 REVOKE ALL ON FUNCTION is_room_available(int, date, date) FROM PUBLIC;
 REVOKE ALL ON PROCEDURE book_room(int, int, int, date, date, text[]) FROM PUBLIC;
 REVOKE ALL ON PROCEDURE check_in(bigint) FROM PUBLIC;
+REVOKE ALL ON PROCEDURE check_out(bigint) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION is_room_available(int, date, date) TO app_read, app_write, admin;
 GRANT EXECUTE ON PROCEDURE book_room(int, int, int, date, date, text[]) TO app_write, admin;
 GRANT EXECUTE ON PROCEDURE check_in(bigint) TO app_write, admin;
+GRANT EXECUTE ON PROCEDURE check_out(bigint) TO app_write, admin;
 ```
 Note that the `OUT` parameter is **not written** in these signatures.
 
@@ -330,6 +349,7 @@ Expected questions (answer in your own words):
 - Why lock `room` and not `reservation`?
 - What happens without the lock? What is the role of `EXCLUDE`?
 - What is the difference between a function and a procedure?
+- What does `check_out` verify? What happens if a guest leaves early?
 - Why an `AFTER` trigger? Why `SECURITY DEFINER`, and what is its risk?
 - What happens to the audit row on `ROLLBACK`?
 - Why documents and not tables? Why not JSONB?
@@ -338,7 +358,8 @@ Expected questions (answer in your own words):
 ## 10. Checklist
 - [ ] Push the foundation and invite M2
 - [ ] `is_room_available`
-- [ ] `book_room`, `check_in` and privileges
+- [ ] `book_room`, `check_in`, `check_out` and privileges
+- [ ] Life cycle tests (`tests/m1_check_out.sql`)
 - [ ] Documented concurrency test
 - [ ] Tested audit trigger
 - [ ] Reviews seed and at least 3 queries
