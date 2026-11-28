@@ -35,7 +35,7 @@ Hotel Management System project. This file is for **M2** only.
 | M1 tests | from 2030 onwards |
 
 ### Privileges (the agreement between both parts)
-- `book_room` and `check_in` stay **SECURITY INVOKER** (the default), so that RLS applies to them.
+- `book_room`, `check_in` and `check_out` stay **SECURITY INVOKER** (the default), so that RLS applies to them.
 - Each member grants `EXECUTE` on their own routines, after a `REVOKE` from `PUBLIC`, because PostgreSQL grants it to everyone by default.
 - `SELECT ... FOR UPDATE` on `room` requires the `UPDATE` privilege on at least one column. So M2 grants `UPDATE (status) ON room` to `app_write`. This also lets that role change the room status, so mention this trade-off.
 - The audit function is **SECURITY DEFINER** with a fixed `search_path`, so users need no write privilege on the audit table.
@@ -361,6 +361,37 @@ RESET ROLE;
 ```
 Add: an `INSERT` attempt for a room in another hotel (must be rejected), and a test with `staff_h02_a`. Do not use `ON_ERROR_STOP` with this file, because some errors are intentional. `student` is a superuser in this setup and bypasses RLS, which is why we use `SET ROLE`.
 
+### Booking life cycle with a staff user
+M1's `check_out` changes a `checked_in` reservation to `checked_out`. Add this block to `tests/m2_security.sql` (it needs M1's routines and the audit trigger from `main`, plus your privileges and RLS):
+```sql
+BEGIN;
+-- as student: a reservation in hotel 2
+CALL book_room(1, 251, 3, '2040-01-01', '2040-01-02', NULL, NULL) \gset other_
+
+SET ROLE staff_h01_a;
+
+-- another hotel: both must be rejected ("does not exist", because RLS hides the row)
+SAVEPOINT s1;
+CALL check_in(:other_p_reservation_id);
+ROLLBACK TO SAVEPOINT s1;
+CALL check_out(:other_p_reservation_id);
+ROLLBACK TO SAVEPOINT s1;
+
+-- own hotel: the whole cycle must succeed
+SELECT room_id AS room FROM room
+WHERE hotel_id = 1
+  AND is_room_available(room_id, current_date, current_date + 1)
+ORDER BY room_id LIMIT 1 \gset
+CALL book_room(1, :room, 1, current_date, current_date + 1, NULL, NULL) \gset own_
+CALL check_in(:own_p_reservation_id);
+CALL check_out(:own_p_reservation_id);
+SELECT status FROM reservation
+WHERE reservation_id = :own_p_reservation_id;   -- checked_out
+
+ROLLBACK;
+```
+Do not use `currval` after `SET ROLE`: it needs a privilege on the sequence. Here `\gset` stores the ID returned by `book_room`. Run the test as a file, not by pasting it into psql.
+
 ## 8. Task 6: MongoDB room catalog
 One document per room (**5000**):
 ```js
@@ -387,7 +418,7 @@ One document per room (**5000**):
 **Justification:** amenities differ between rooms, and the page reads the whole room description at once. The alternative is JSONB or junction tables. You lose foreign keys and automatic consistency with PostgreSQL.
 
 ## 9. README, report and defense
-In `README.md`: requirements, run and from-scratch build commands, MongoDB loading, performance commands, and M1's commands from `docs/m1/commands.md`.
+In `README.md`: requirements, run and from-scratch build commands, MongoDB loading, performance commands, and M1's commands from `docs/m1/commands.md`, including `check_out` and `tests/m1_check_out.sql`.
 
 Expected questions:
 - Difference between a view and a materialized view? When do you `REFRESH`?
@@ -397,7 +428,7 @@ Expected questions:
 - Difference between Seq Scan, Index Scan and Bitmap Scan?
 - What is the cost of indexes?
 - Why not combine services and room charge in a single join?
-- Questions about M1's work: the lock, concurrency, the trigger.
+- Questions about M1's work: the lock, concurrency, `check_out`, the trigger.
 
 ## 10. Checklist
 - [ ] Volume data
