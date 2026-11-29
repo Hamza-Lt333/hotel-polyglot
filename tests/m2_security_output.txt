@@ -1,0 +1,141 @@
+﻿SELECT count(*) FILTER (WHERE room_id <= 250)             AS hotel_1,
+       count(*) FILTER (WHERE room_id BETWEEN 251 AND 500) AS hotel_2,
+       count(*)                                           AS all_hotels
+FROM reservation;
+ hotel_1 | hotel_2 | all_hotels 
+---------+---------+------------
+   50000 |   50000 |    1000000
+(1 row)
+
+SELECT reservation_id AS h2_res FROM reservation
+WHERE room_id = 251 LIMIT 1 
+SET ROLE staff_h01_a;
+SET
+SELECT count(*) AS visible FROM reservation;
+ visible 
+---------
+   50000
+(1 row)
+
+SELECT count(*) AS other FROM reservation WHERE room_id > 250;
+ other 
+-------
+     0
+(1 row)
+
+SELECT DISTINCT hotel_id FROM v_today_arrivals;
+ hotel_id 
+----------
+        1
+(1 row)
+
+SELECT count(*) FROM reservation_audit;
+psql:/tmp/m2_security.sql:18: ERROR:  permission denied for table reservation_audit
+SELECT count(*) FROM payment;
+psql:/tmp/m2_security.sql:19: ERROR:  permission denied for table payment
+SELECT count(*) FROM mv_monthly_revenue;
+psql:/tmp/m2_security.sql:20: ERROR:  permission denied for materialized view mv_monthly_revenue
+SELECT calculate_bill(251);
+psql:/tmp/m2_security.sql:21: ERROR:  Reservation 251 does not exist
+CONTEXT:  PL/pgSQL function calculate_bill(bigint) line 13 at RAISE
+BEGIN;
+BEGIN
+UPDATE reservation SET status = 'cancelled'
+WHERE reservation_id = 251;
+UPDATE 0
+INSERT INTO reservation (guest_id, room_id, created_by, check_in, check_out,
+                         nightly_rate)
+VALUES (1, 251, 3, '2041-01-01', '2041-01-02', 6000);
+psql:/tmp/m2_security.sql:28: ERROR:  new row violates row-level security policy for table "reservation"
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+INSERT INTO reservation (guest_id, room_id, created_by, check_in, check_out,
+                         nightly_rate)
+VALUES (1, 1, 1, '2041-01-01', '2041-01-02', 6000);
+INSERT 0 1
+ROLLBACK;
+ROLLBACK
+RESET ROLE;
+RESET
+SET ROLE staff_h02_a;
+SET
+SELECT count(*) AS visible FROM reservation;
+ visible 
+---------
+   50000
+(1 row)
+
+SELECT count(*) AS other FROM reservation
+WHERE room_id NOT BETWEEN 251 AND 500;
+ other 
+-------
+     0
+(1 row)
+
+RESET ROLE;
+RESET
+SET ROLE app_read;
+SET
+SELECT count(*) AS visible FROM reservation;
+ visible 
+---------
+       0
+(1 row)
+
+UPDATE reservation SET status = 'cancelled';
+psql:/tmp/m2_security.sql:48: ERROR:  permission denied for table reservation
+RESET ROLE;
+RESET
+SET ROLE admin;
+SET
+SELECT count(*) AS visible FROM reservation;
+ visible 
+---------
+ 1000000
+(1 row)
+
+SELECT count(*) > 0 AS has_revenue FROM mv_monthly_revenue;
+ has_revenue 
+-------------
+ t
+(1 row)
+
+RESET ROLE;
+RESET
+BEGIN;
+BEGIN
+CALL book_room(1, 251, 3, '2040-01-01', '2040-01-02', NULL, NULL) 
+SET ROLE staff_h01_a;
+SET
+SAVEPOINT s1;
+SAVEPOINT
+CALL check_in(1000003);
+psql:/tmp/m2_security.sql:66: ERROR:  Reservation 1000003 does not exist
+CONTEXT:  PL/pgSQL function check_in(bigint) line 15 at RAISE
+ROLLBACK TO SAVEPOINT s1;
+ROLLBACK
+CALL check_out(1000003);
+psql:/tmp/m2_security.sql:68: ERROR:  Reservation 1000003 does not exist
+CONTEXT:  PL/pgSQL function check_out(bigint) line 13 at RAISE
+ROLLBACK TO SAVEPOINT s1;
+ROLLBACK
+SELECT room_id AS room FROM room
+WHERE hotel_id = 1
+  AND is_room_available(room_id, current_date, current_date + 1)
+ORDER BY room_id LIMIT 1 
+CALL book_room(1, 1, 1, current_date, current_date + 1, NULL, NULL) 
+CALL check_in(1000004);
+CALL
+CALL check_out(1000004);
+CALL
+SELECT status FROM reservation
+WHERE reservation_id = 1000004;
+   status    
+-------------
+ checked_out
+(1 row)
+
+ROLLBACK;
+ROLLBACK
