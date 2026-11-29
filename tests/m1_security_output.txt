@@ -1,0 +1,52 @@
+BEGIN
+SET
+ current_user 
+--------------
+ staff_h01_a
+(1 row)
+
+--- T1: staff sees only the reservations of hotel 1 (other_hotels = 0)
+ visible | other_hotels 
+---------+--------------
+   50000 |            0
+(1 row)
+
+--- T2: full life cycle in the own hotel (must succeed)
+CALL
+CALL
+   status    
+-------------
+ checked_out
+(1 row)
+
+--- T3: booking in another hotel (must fail: row-level security)
+SAVEPOINT
+ERROR:  new row violates row-level security policy for table "reservation"
+CONTEXT:  SQL statement "INSERT INTO reservation (guest_id, room_id, created_by, check_in,
+                             check_out, nightly_rate, special_requests)
+    VALUES (p_guest_id, p_room_id, p_staff_id, p_from,
+            p_to, v_price, COALESCE(p_requests, '{}'))
+    RETURNING reservation_id"
+PL/pgSQL function book_room(integer,integer,integer,date,date,text[]) line 46 at SQL statement
+ROLLBACK
+--- T4: check_in on another hotel (must fail)
+ERROR:  Reservation 1000004 does not exist
+CONTEXT:  PL/pgSQL function check_in(bigint) line 15 at RAISE
+ROLLBACK
+--- T5: check_out on another hotel (must fail)
+ERROR:  Reservation 1000004 does not exist
+CONTEXT:  PL/pgSQL function check_out(bigint) line 13 at RAISE
+ROLLBACK
+--- T6: direct read of the audit table (must fail: permission denied)
+ERROR:  permission denied for table reservation_audit
+ROLLBACK
+RESET
+--- T7: the trigger logged the staff actions (3 rows)
+ old_status | new_status  
+------------+-------------
+            | confirmed
+ confirmed  | checked_in
+ checked_in | checked_out
+(3 rows)
+
+ROLLBACK
