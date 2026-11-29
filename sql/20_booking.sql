@@ -191,3 +191,65 @@ $$;
 
 REVOKE ALL ON PROCEDURE check_out(bigint) FROM PUBLIC;
 GRANT EXECUTE ON PROCEDURE check_out(bigint) TO app_write, admin;
+
+
+
+CREATE OR REPLACE PROCEDURE cancel_reservation(p_reservation_id bigint)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_status text;
+BEGIN
+    -- 1. Lock the reservation row
+    SELECT status
+    INTO v_status
+    FROM reservation
+    WHERE reservation_id = p_reservation_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Reservation % does not exist', p_reservation_id;
+    END IF;
+
+    -- 2. Only a confirmed reservation can be cancelled
+    IF v_status <> 'confirmed' THEN
+        RAISE EXCEPTION 'Reservation % cannot be cancelled (status: %)',
+            p_reservation_id, v_status;
+    END IF;
+
+    -- 3. Change the status (the audit trigger logs it)
+    UPDATE reservation
+    SET status = 'cancelled'
+    WHERE reservation_id = p_reservation_id;
+END;
+$$;
+
+REVOKE ALL ON PROCEDURE cancel_reservation(bigint) FROM PUBLIC;
+GRANT EXECUTE ON PROCEDURE cancel_reservation(bigint) TO app_write, admin;
+
+-- Available rooms of one hotel for a period
+CREATE OR REPLACE FUNCTION search_available_rooms(
+    p_hotel_id int,
+    p_from     date,
+    p_to       date
+)
+RETURNS TABLE (
+    room_id     int,
+    room_number int,
+    room_type   text,
+    capacity    int,
+    price       numeric
+)
+LANGUAGE sql
+AS $$
+    SELECT r.room_id, r.room_number, t.name, t.capacity, t.base_price
+    FROM room r
+    JOIN room_type t ON t.type_id = r.type_id
+    WHERE r.hotel_id = p_hotel_id
+      AND is_room_available(r.room_id, p_from, p_to)
+    ORDER BY r.room_number;
+$$;
+
+REVOKE ALL ON FUNCTION search_available_rooms(int, date, date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION search_available_rooms(int, date, date)
+    TO app_write, admin;
