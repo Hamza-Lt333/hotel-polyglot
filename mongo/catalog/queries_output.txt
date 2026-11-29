@@ -1,0 +1,456 @@
+﻿Q1: matching rooms = 25
+[
+  {
+    _id: 10,
+    hotel_id: 1,
+    type_id: 5,
+    title: 'Suite',
+    amenities: [
+      'wifi',
+      'tv',
+      'air_conditioning',
+      'minibar',
+      'jacuzzi'
+    ],
+    beds: [
+      {
+        kind: 'king',
+        count: 1
+      }
+    ],
+    extras: {
+      jacuzzi: {
+        seats: 2
+      }
+    }
+  },
+  {
+    _id: 20,
+    hotel_id: 1,
+    type_id: 5,
+    title: 'Suite',
+    amenities: [
+      'wifi',
+      'tv',
+      'air_conditioning',
+      'minibar',
+      'jacuzzi'
+    ],
+    beds: [
+      {
+        kind: 'king',
+        count: 1
+      }
+    ],
+    view: 'sea',
+    extras: {
+      jacuzzi: {
+        seats: 2
+      }
+    }
+  },
+  {
+    _id: 30,
+    hotel_id: 1,
+    type_id: 5,
+    title: 'Suite',
+    amenities: [
+      'wifi',
+      'tv',
+      'air_conditioning',
+      'minibar',
+      'jacuzzi'
+    ],
+    beds: [
+      {
+        kind: 'king',
+        count: 1
+      }
+    ],
+    extras: {
+      jacuzzi: {
+        seats: 2
+      }
+    }
+  }
+]
+Q2: matching rooms = 100
+[
+  {
+    _id: 3,
+    title: 'Twin',
+    beds: [
+      {
+        kind: 'single',
+        count: 2
+      }
+    ]
+  },
+  {
+    _id: 4,
+    title: 'Family',
+    beds: [
+      {
+        kind: 'queen',
+        count: 1
+      },
+      {
+        kind: 'single',
+        count: 2
+      }
+    ]
+  },
+  {
+    _id: 8,
+    title: 'Twin',
+    beds: [
+      {
+        kind: 'single',
+        count: 2
+      }
+    ]
+  }
+]
+Q3: top amenities per hotel
+[
+  {
+    _id: 1,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 2,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 3,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 4,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 5,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 6,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 7,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 8,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 9,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 10,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 11,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 12,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 13,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 14,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 15,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 16,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 17,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 18,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 19,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  },
+  {
+    _id: 20,
+    top3: [
+      {
+        name: 'tv',
+        rooms: 250
+      },
+      {
+        name: 'wifi',
+        rooms: 250
+      },
+      {
+        name: 'minibar',
+        rooms: 150
+      }
+    ]
+  }
+]
