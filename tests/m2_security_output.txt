@@ -139,3 +139,25 @@ WHERE reservation_id = 1000004;
 
 ROLLBACK;
 ROLLBACK
+BEGIN;
+BEGIN
+CALL book_room(1, 251, 3, '2040-03-01', '2040-03-02', NULL, NULL) 
+SET ROLE staff_h01_a;
+SET
+SELECT room_id AS room
+FROM search_available_rooms(1, '2040-03-01', '2040-03-02') LIMIT 1 
+CALL book_room(1, 1, 1, '2040-03-01', '2040-03-02', NULL, NULL) 
+CALL cancel_reservation(1000006);
+CALL
+SELECT status FROM reservation
+WHERE reservation_id = 1000006;
+  status   
+-----------
+ cancelled
+(1 row)
+
+CALL cancel_reservation(1000005);
+psql:/tmp/m2_security.sql:100: ERROR:  Reservation 1000005 does not exist
+CONTEXT:  PL/pgSQL function cancel_reservation(bigint) line 13 at RAISE
+ROLLBACK;
+ROLLBACK

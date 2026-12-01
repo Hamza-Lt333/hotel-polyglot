@@ -80,3 +80,23 @@ SELECT status FROM reservation
 WHERE reservation_id = :own_p_reservation_id;   -- checked_out
 
 ROLLBACK;
+
+-- F) Cancellation and room search with a staff user
+BEGIN;
+-- as student: a reservation in hotel 2
+CALL book_room(1, 251, 3, '2040-03-01', '2040-03-02', NULL, NULL) \gset other_
+
+SET ROLE staff_h01_a;
+
+-- own hotel: search, book, cancel
+SELECT room_id AS room
+FROM search_available_rooms(1, '2040-03-01', '2040-03-02') LIMIT 1 \gset
+CALL book_room(1, :room, 1, '2040-03-01', '2040-03-02', NULL, NULL) \gset own_
+CALL cancel_reservation(:own_p_reservation_id);
+SELECT status FROM reservation
+WHERE reservation_id = :own_p_reservation_id;   -- cancelled
+
+-- another hotel: must fail ("does not exist")
+CALL cancel_reservation(:other_p_reservation_id);
+
+ROLLBACK;
