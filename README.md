@@ -75,3 +75,17 @@ docker exec advdb-postgres psql -U student -d hotel_db -f /tmp/queries_after.sql
 Results and analysis: `performance/results.md`.
 
 The lab test users and passwords in `sql/40_security.sql` are for the lab only.
+
+## Cancellation and room search (M1)
+`cancel_reservation(reservation_id)` cancels a confirmed reservation.
+`search_available_rooms(hotel_id, from, to)` returns the free rooms of a hotel.
+Staff must search only their own hotel: RLS hides other hotels' reservations, so
+occupied rooms there may appear free. Tests: `tests/m1_cancel_search.sql`.
+
+Run M1's additional tests:
+```
+docker cp tests/m1_cancel_search.sql advdb-postgres:/tmp/
+docker cp tests/m1_security_integration.sql advdb-postgres:/tmp/
+docker exec advdb-postgres psql -U student -d hotel_db -f /tmp/m1_cancel_search.sql
+docker exec advdb-postgres psql -U student -d hotel_db -f /tmp/m1_security_integration.sql
+```

@@ -1,4 +1,4 @@
-# M2: data, reports, security, performance and room catalog
+﻿# M2: data, reports, security, performance and room catalog
 
 ## Volume data
 `sql/10_seed_volume.sql` generates synthetic data: 10,000 guests and 1,000,000
@@ -27,7 +27,9 @@ reservation raises an error. A cancelled one costs 0 (simplified rule).
 - Tests (`tests/m2_security.sql`): branch isolation, rejected cross-hotel actions,
   and a full booking cycle by a staff user.
 
-Limits: payments and `service_usage` are not filtered by hotel. `app_write` can read
+Limits: staff must search only their own hotel, because RLS hides other hotels' reservations.
+
+Other limits: payments and `service_usage` are not filtered by hotel. `app_write` can read
 all service usage, insert services or payments for another hotel, and change a room's
 status (`UPDATE (status)` is needed for the row lock). `admin` was not given the
 right to refresh the materialized view.
