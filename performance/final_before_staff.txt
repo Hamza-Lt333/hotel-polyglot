@@ -1,0 +1,315 @@
+﻿===== Run 1 =====
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=9937541.41..9937541.54 rows=50 width=67) (actual time=449.173..449.178 rows=2.00 loops=1)
+   Sort Key: reservation.check_in DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=12547 read=1
+   ->  Seq Scan on reservation  (cost=0.00..9937540.00 rows=50 width=67) (actual time=433.190..448.414 rows=2.00 loops=1)
+         Filter: ((guest_id = 42) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999998
+         Buffers: shared hit=12544 read=1
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=16.673..16.775 rows=250.00 loops=1)
+                 Buffers: shared hit=4 read=1
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=16.542..16.559 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared read=1
+                 ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.101..0.146 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.055..0.055 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=329 read=7
+ Planning Time: 3.151 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 6.411 ms (Deform 2.432 ms), Inlining 224.771 ms, Optimization 95.328 ms, Emission 53.650 ms, Total 380.160 ms
+ Execution Time: 552.050 ms
+(31 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.28..9937877.54 rows=21 width=71) (actual time=367.533..377.959 rows=41.00 loops=1)
+   Buffers: shared hit=12668
+   ->  Seq Scan on reservation res  (cost=0.00..9937540.00 rows=415 width=67) (actual time=367.495..377.830 rows=41.00 loops=1)
+         Filter: ((check_in = '2026-09-07'::date) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999959
+         Buffers: shared hit=12545
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=20.191..20.282 rows=250.00 loops=1)
+                 Buffers: shared hit=5
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=20.067..20.084 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared hit=1
+                 ->  Bitmap Heap Scan on room r_1  (cost=6.22..46.34 rows=250 width=8) (actual time=0.106..0.142 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.066..0.066 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+   ->  Index Scan using room_pkey on room r  (cost=0.28..0.81 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=41)
+         Index Cond: (room_id = res.room_id)
+         Filter: (hotel_id = 1)
+         Index Searches: 41
+         Buffers: shared hit=123
+ Planning:
+   Buffers: shared hit=27 read=1
+ Planning Time: 1.305 ms
+ JIT:
+   Functions: 28
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 2.114 ms (Deform 0.903 ms), Inlining 50.911 ms, Optimization 156.386 ms, Emission 103.071 ms, Total 312.482 ms
+ Execution Time: 379.962 ms
+(34 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..9937540.00 rows=2450 width=67) (actual time=215.455..395.599 rows=250.00 loops=1)
+   Filter: ((ANY (room_id = (hashed SubPlan 2).col1)) AND (special_requests @> '{wheelchair}'::text[]))
+   Rows Removed by Filter: 999750
+   Buffers: shared hit=12548
+   SubPlan 2
+     ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=16.487..16.581 rows=250.00 loops=1)
+           Buffers: shared hit=5
+           ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=16.403..16.421 rows=1.00 loops=1)
+                 Filter: (db_username = CURRENT_USER)
+                 Rows Removed by Filter: 39
+                 Buffers: shared hit=1
+           ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.073..0.111 rows=250.00 loops=1)
+                 Recheck Cond: (hotel_id = s.hotel_id)
+                 Heap Blocks: exact=2
+                 Buffers: shared hit=4
+                 ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.035..0.035 rows=250.00 loops=1)
+                       Index Cond: (hotel_id = s.hotel_id)
+                       Index Searches: 1
+                       Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=53 read=1
+ Planning Time: 0.650 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.695 ms (Deform 0.586 ms), Inlining 52.130 ms, Optimization 111.368 ms, Emission 51.281 ms, Total 216.474 ms
+ Execution Time: 397.319 ms
+(27 rows)
+
+===== Run 2 =====
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=9937541.41..9937541.54 rows=50 width=67) (actual time=434.211..434.217 rows=2.00 loops=1)
+   Sort Key: reservation.check_in DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=12548
+   ->  Seq Scan on reservation  (cost=0.00..9937540.00 rows=50 width=67) (actual time=418.505..434.148 rows=2.00 loops=1)
+         Filter: ((guest_id = 42) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999998
+         Buffers: shared hit=12545
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=16.759..16.860 rows=250.00 loops=1)
+                 Buffers: shared hit=5
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=16.495..16.512 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared hit=1
+                 ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.120..0.164 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.062..0.062 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=336
+ Planning Time: 2.030 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.663 ms (Deform 0.700 ms), Inlining 203.427 ms, Optimization 96.761 ms, Emission 53.720 ms, Total 355.571 ms
+ Execution Time: 467.903 ms
+(31 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.28..9937877.54 rows=21 width=71) (actual time=360.356..370.586 rows=41.00 loops=1)
+   Buffers: shared hit=12668
+   ->  Seq Scan on reservation res  (cost=0.00..9937540.00 rows=415 width=67) (actual time=360.306..370.412 rows=41.00 loops=1)
+         Filter: ((check_in = '2026-09-07'::date) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999959
+         Buffers: shared hit=12545
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=17.878..17.970 rows=250.00 loops=1)
+                 Buffers: shared hit=5
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=17.792..17.810 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared hit=1
+                 ->  Bitmap Heap Scan on room r_1  (cost=6.22..46.34 rows=250 width=8) (actual time=0.074..0.109 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.035..0.035 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+   ->  Index Scan using room_pkey on room r  (cost=0.28..0.81 rows=1 width=8) (actual time=0.003..0.003 rows=1.00 loops=41)
+         Index Cond: (room_id = res.room_id)
+         Filter: (hotel_id = 1)
+         Index Searches: 41
+         Buffers: shared hit=123
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.784 ms
+ JIT:
+   Functions: 28
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 2.498 ms (Deform 1.003 ms), Inlining 55.500 ms, Optimization 153.876 ms, Emission 92.066 ms, Total 303.940 ms
+ Execution Time: 372.954 ms
+(34 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..9937540.00 rows=2450 width=67) (actual time=209.308..400.361 rows=250.00 loops=1)
+   Filter: ((ANY (room_id = (hashed SubPlan 2).col1)) AND (special_requests @> '{wheelchair}'::text[]))
+   Rows Removed by Filter: 999750
+   Buffers: shared hit=12548
+   SubPlan 2
+     ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=17.728..17.912 rows=250.00 loops=1)
+           Buffers: shared hit=5
+           ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=17.613..17.630 rows=1.00 loops=1)
+                 Filter: (db_username = CURRENT_USER)
+                 Rows Removed by Filter: 39
+                 Buffers: shared hit=1
+           ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.099..0.135 rows=250.00 loops=1)
+                 Recheck Cond: (hotel_id = s.hotel_id)
+                 Heap Blocks: exact=2
+                 Buffers: shared hit=4
+                 ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.038..0.038 rows=250.00 loops=1)
+                       Index Cond: (hotel_id = s.hotel_id)
+                       Index Searches: 1
+                       Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 0.703 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.487 ms (Deform 0.502 ms), Inlining 44.768 ms, Optimization 108.859 ms, Emission 54.852 ms, Total 209.966 ms
+ Execution Time: 401.968 ms
+(27 rows)
+
+===== Run 3 =====
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=9937541.41..9937541.54 rows=50 width=67) (actual time=466.403..466.408 rows=2.00 loops=1)
+   Sort Key: reservation.check_in DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=12548
+   ->  Seq Scan on reservation  (cost=0.00..9937540.00 rows=50 width=67) (actual time=450.995..466.344 rows=2.00 loops=1)
+         Filter: ((guest_id = 42) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999998
+         Buffers: shared hit=12545
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=16.383..16.499 rows=250.00 loops=1)
+                 Buffers: shared hit=5
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=16.244..16.262 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared hit=1
+                 ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.108..0.161 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.057..0.058 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=336
+ Planning Time: 1.955 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 1.588 ms (Deform 0.558 ms), Inlining 236.358 ms, Optimization 103.774 ms, Emission 49.399 ms, Total 391.119 ms
+ Execution Time: 498.039 ms
+(31 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.28..9937877.54 rows=21 width=71) (actual time=345.727..355.776 rows=41.00 loops=1)
+   Buffers: shared hit=12668
+   ->  Seq Scan on reservation res  (cost=0.00..9937540.00 rows=415 width=67) (actual time=345.688..355.646 rows=41.00 loops=1)
+         Filter: ((check_in = '2026-09-07'::date) AND (ANY (room_id = (hashed SubPlan 2).col1)))
+         Rows Removed by Filter: 999959
+         Buffers: shared hit=12545
+         SubPlan 2
+           ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=16.764..16.855 rows=250.00 loops=1)
+                 Buffers: shared hit=5
+                 ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=16.676..16.692 rows=1.00 loops=1)
+                       Filter: (db_username = CURRENT_USER)
+                       Rows Removed by Filter: 39
+                       Buffers: shared hit=1
+                 ->  Bitmap Heap Scan on room r_1  (cost=6.22..46.34 rows=250 width=8) (actual time=0.077..0.112 rows=250.00 loops=1)
+                       Recheck Cond: (hotel_id = s.hotel_id)
+                       Heap Blocks: exact=2
+                       Buffers: shared hit=4
+                       ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.037..0.037 rows=250.00 loops=1)
+                             Index Cond: (hotel_id = s.hotel_id)
+                             Index Searches: 1
+                             Buffers: shared hit=2
+   ->  Index Scan using room_pkey on room r  (cost=0.28..0.81 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=41)
+         Index Cond: (room_id = res.room_id)
+         Filter: (hotel_id = 1)
+         Index Searches: 41
+         Buffers: shared hit=123
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.907 ms
+ JIT:
+   Functions: 28
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 3.122 ms (Deform 1.084 ms), Inlining 39.723 ms, Optimization 156.036 ms, Emission 91.241 ms, Total 290.123 ms
+ Execution Time: 358.870 ms
+(34 rows)
+
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on reservation  (cost=0.00..9937540.00 rows=2450 width=67) (actual time=208.530..395.712 rows=250.00 loops=1)
+   Filter: ((ANY (room_id = (hashed SubPlan 2).col1)) AND (special_requests @> '{wheelchair}'::text[]))
+   Rows Removed by Filter: 999750
+   Buffers: shared hit=12548
+   SubPlan 2
+     ->  Nested Loop  (cost=6.22..50.45 rows=250 width=4) (actual time=18.242..18.335 rows=250.00 loops=1)
+           Buffers: shared hit=5
+           ->  Seq Scan on staff s  (cost=0.00..1.60 rows=1 width=4) (actual time=18.158..18.176 rows=1.00 loops=1)
+                 Filter: (db_username = CURRENT_USER)
+                 Rows Removed by Filter: 39
+                 Buffers: shared hit=1
+           ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.073..0.110 rows=250.00 loops=1)
+                 Recheck Cond: (hotel_id = s.hotel_id)
+                 Heap Blocks: exact=2
+                 Buffers: shared hit=4
+                 ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.040..0.040 rows=250.00 loops=1)
+                       Index Cond: (hotel_id = s.hotel_id)
+                       Index Searches: 1
+                       Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=54
+ Planning Time: 0.611 ms
+ JIT:
+   Functions: 20
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 2.081 ms (Deform 0.706 ms), Inlining 47.512 ms, Optimization 108.388 ms, Emission 51.944 ms, Total 209.925 ms
+ Execution Time: 397.870 ms
+(27 rows)
+

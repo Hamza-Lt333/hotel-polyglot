@@ -59,3 +59,23 @@ Indexes also add work to inserts and to some updates. We did not measure that wr
 ## Reproduce
 Rebuild with `scripts/run_sql.sh --reset`, run `queries_before.sql`, apply `indexes.sql`,
 then run `queries_after.sql`.
+
+## Final version (with booking routines, audit trigger and RLS)
+Measured on 2026-12-01 on a fresh build, median of 3 runs, same queries and indexes.
+Superuser runs bypass RLS. Staff runs use `staff_h01_a` and return only hotel 1 rows,
+so the two groups are not directly comparable. The audit trigger acts on writes only.
+
+| Query | Superuser before | Superuser after | Staff before | Staff after |
+|---|---|---|---|---|
+| Q1 | 72.67 ms | 1.76 ms | 498.04 ms | 1.29 ms |
+| Q2 | 67.56 ms | 1.61 ms | 372.95 ms | 2.00 ms |
+| Q3 | 150.68 ms | 22.13 ms | 397.87 ms | 585.16 ms |
+
+- Superuser plans use the same indexes as in the first study.
+- Staff Q1 and Q2 use the B-tree indexes after indexing.
+- Staff Q3 still does a Seq Scan: the array operator `@>` is not `LEAKPROOF`, so
+  PostgreSQL cannot use it as an index condition before the RLS policy is checked.
+  Integer and date equality are leakproof.
+- We did not determine why staff Q3 was slower in the "after" runs.
+- Possible solutions, not tested: a reviewed `SECURITY DEFINER` search function that
+  checks the staff member's hotel itself.
