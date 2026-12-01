@@ -1,0 +1,189 @@
+﻿===== Run 1 =====
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=382.98..383.23 rows=100 width=67) (actual time=1.964..1.973 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=100 read=4
+   ->  Bitmap Heap Scan on reservation  (cost=5.20..379.66 rows=100 width=67) (actual time=0.686..1.501 rows=97.00 loops=1)
+         Recheck Cond: (guest_id = 42)
+         Heap Blocks: exact=97
+         Buffers: shared hit=97 read=4
+         ->  Bitmap Index Scan on idx_res_guest  (cost=0.00..5.17 rows=100 width=0) (actual time=0.578..0.579 rows=97.00 loops=1)
+               Index Cond: (guest_id = 42)
+               Index Searches: 1
+               Buffers: shared read=4
+ Planning:
+   Buffers: shared hit=193 read=2
+ Planning Time: 2.712 ms
+ Execution Time: 2.090 ms
+(16 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.89..1493.55 rows=42 width=71) (actual time=1.295..2.022 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=68 read=5
+   ->  Index Scan using idx_res_checkin on reservation res  (cost=0.42..1441.90 rows=830 width=67) (actual time=0.330..0.851 rows=833.00 loops=1)
+         Index Cond: (check_in = '2026-09-07'::date)
+         Index Searches: 1
+         Buffers: shared hit=64 read=5
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.551..0.552 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.303..0.354 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.274..0.274 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=139
+ Planning Time: 3.017 ms
+ Execution Time: 2.212 ms
+(22 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on reservation  (cost=219.16..9510.11 rows=4767 width=67) (actual time=6.530..21.588 rows=5000.00 loops=1)
+   Recheck Cond: (special_requests @> '{wheelchair}'::text[])
+   Heap Blocks: exact=5000
+   Buffers: shared hit=5005
+   ->  Bitmap Index Scan on idx_res_requests  (cost=0.00..217.97 rows=4767 width=0) (actual time=5.184..5.185 rows=5000.00 loops=1)
+         Index Cond: (special_requests @> '{wheelchair}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=57 read=1
+ Planning Time: 1.673 ms
+ Execution Time: 22.130 ms
+(12 rows)
+
+===== Run 2 =====
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=382.98..383.23 rows=100 width=67) (actual time=0.922..0.930 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=104
+   ->  Bitmap Heap Scan on reservation  (cost=5.20..379.66 rows=100 width=67) (actual time=0.118..0.837 rows=97.00 loops=1)
+         Recheck Cond: (guest_id = 42)
+         Heap Blocks: exact=97
+         Buffers: shared hit=101
+         ->  Bitmap Index Scan on idx_res_guest  (cost=0.00..5.17 rows=100 width=0) (actual time=0.083..0.083 rows=97.00 loops=1)
+               Index Cond: (guest_id = 42)
+               Index Searches: 1
+               Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=195
+ Planning Time: 1.065 ms
+ Execution Time: 1.040 ms
+(16 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.89..1493.55 rows=42 width=71) (actual time=0.247..0.783 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=73
+   ->  Index Scan using idx_res_checkin on reservation res  (cost=0.42..1441.90 rows=830 width=67) (actual time=0.055..0.451 rows=833.00 loops=1)
+         Index Cond: (check_in = '2026-09-07'::date)
+         Index Searches: 1
+         Buffers: shared hit=69
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.168..0.169 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.057..0.101 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.033..0.033 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=139
+ Planning Time: 0.899 ms
+ Execution Time: 0.836 ms
+(22 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on reservation  (cost=219.16..9510.11 rows=4767 width=67) (actual time=3.401..18.302 rows=5000.00 loops=1)
+   Recheck Cond: (special_requests @> '{wheelchair}'::text[])
+   Heap Blocks: exact=5000
+   Buffers: shared hit=5005
+   ->  Bitmap Index Scan on idx_res_requests  (cost=0.00..217.97 rows=4767 width=0) (actual time=2.140..2.141 rows=5000.00 loops=1)
+         Index Cond: (special_requests @> '{wheelchair}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=58
+ Planning Time: 0.627 ms
+ Execution Time: 18.844 ms
+(12 rows)
+
+===== Run 3 =====
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=382.98..383.23 rows=100 width=67) (actual time=1.541..1.557 rows=97.00 loops=1)
+   Sort Key: check_in DESC
+   Sort Method: quicksort  Memory: 33kB
+   Buffers: shared hit=104
+   ->  Bitmap Heap Scan on reservation  (cost=5.20..379.66 rows=100 width=67) (actual time=0.118..1.316 rows=97.00 loops=1)
+         Recheck Cond: (guest_id = 42)
+         Heap Blocks: exact=97
+         Buffers: shared hit=101
+         ->  Bitmap Index Scan on idx_res_guest  (cost=0.00..5.17 rows=100 width=0) (actual time=0.059..0.059 rows=97.00 loops=1)
+               Index Cond: (guest_id = 42)
+               Index Searches: 1
+               Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=195
+ Planning Time: 1.372 ms
+ Execution Time: 1.761 ms
+(16 rows)
+
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=49.89..1493.55 rows=42 width=71) (actual time=0.513..1.514 rows=41.00 loops=1)
+   Hash Cond: (res.room_id = r.room_id)
+   Buffers: shared hit=73
+   ->  Index Scan using idx_res_checkin on reservation res  (cost=0.42..1441.90 rows=830 width=67) (actual time=0.063..0.769 rows=833.00 loops=1)
+         Index Cond: (check_in = '2026-09-07'::date)
+         Index Searches: 1
+         Buffers: shared hit=69
+   ->  Hash  (cost=46.34..46.34 rows=250 width=8) (actual time=0.429..0.432 rows=250.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 18kB
+         Buffers: shared hit=4
+         ->  Bitmap Heap Scan on room r  (cost=6.22..46.34 rows=250 width=8) (actual time=0.185..0.288 rows=250.00 loops=1)
+               Recheck Cond: (hotel_id = 1)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on room_hotel_id_room_number_key  (cost=0.00..6.16 rows=250 width=0) (actual time=0.062..0.062 rows=250.00 loops=1)
+                     Index Cond: (hotel_id = 1)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=139
+ Planning Time: 2.252 ms
+ Execution Time: 1.606 ms
+(22 rows)
+
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on reservation  (cost=219.16..9510.11 rows=4767 width=67) (actual time=5.063..23.558 rows=5000.00 loops=1)
+   Recheck Cond: (special_requests @> '{wheelchair}'::text[])
+   Heap Blocks: exact=5000
+   Buffers: shared hit=5005
+   ->  Bitmap Index Scan on idx_res_requests  (cost=0.00..217.97 rows=4767 width=0) (actual time=3.704..3.705 rows=5000.00 loops=1)
+         Index Cond: (special_requests @> '{wheelchair}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=58
+ Planning Time: 0.831 ms
+ Execution Time: 24.090 ms
+(12 rows)
+

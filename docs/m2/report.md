@@ -45,7 +45,7 @@ Median of 3 runs, 1,000,000 reservations, default settings.
 
 Only the third query exceeded 100 ms before indexing, because scans ran in parallel.
 The three indexes add about 43 MB to a 98 MB table. Write cost was not measured.
-Measured before the booking routines, trigger and RLS were added.
+Re-measured on the final version: for a branch user under RLS, Q1 and Q2 use their indexes (1.29 and 2.00 ms), but Q3 cannot use the GIN index (585 ms) because the array operator is not leakproof.
 Details: `performance/results.md`.
 
 ## NoSQL: room catalog
