@@ -33,9 +33,17 @@
 - Aggregations: averages per hotel, tag frequencies
 - Visual: `docs/m1/screenshots/mongo_q3.png`
 
+## Slide 7: Performance of the booking routines
+- Availability check: `Index Scan using reservation_no_overlap`, 0.67 ms on 1,000,000 reservations
+- `search_available_rooms`: 250 calls of `is_room_available`, 6.9 ms
+- Audit trigger: about 15 microseconds per row, whole update about 37% slower
+- Say: the index comes with the constraint that prevents double booking; the trigger cost is the price of the audit log.
+- Visual: the plan lines from `performance/m1_run1.txt`
+
 ## Live demo (M1)
 1. Two-session concurrent booking
 2. `tests/m1_check_out.sql`
 3. `tests/m1_cancel_search.sql`
 4. `tests/m1_security_integration.sql`
 5. `mongo/reviews/queries.js`
+6. (Optional) `performance/m1_booking_performance.sql`: show the `Index Scan` and the `Trigger` line

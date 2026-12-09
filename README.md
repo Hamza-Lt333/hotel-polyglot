@@ -74,6 +74,16 @@ docker exec advdb-postgres psql -U student -d hotel_db -f /tmp/queries_after.sql
 ```
 Results and analysis: `performance/results.md`.
 
+### M1 booking performance study
+Run it on a fresh build (1,000,000 reservations). It changes nothing: the updates run
+inside `ROLLBACK`, and the audit trigger is enabled again at the end.
+```
+docker cp performance/m1_booking_performance.sql advdb-postgres:/tmp/
+docker exec advdb-postgres psql -U student -d hotel_db -f /tmp/m1_booking_performance.sql
+```
+It measures the availability check, `search_available_rooms` and the cost of the
+audit trigger. Results and analysis: `performance/m1_booking_performance.md`.
+
 The lab test users and passwords in `sql/40_security.sql` are for the lab only.
 
 ## Cancellation and room search (M1)
