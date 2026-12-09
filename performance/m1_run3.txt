@@ -1,0 +1,106 @@
+=== Study 1: the availability check, room 100, free period ===
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using reservation_no_overlap on reservation  (cost=0.29..12.32 rows=2 width=4) (actual time=0.633..0.633 rows=0.00 loops=1)
+   Index Cond: ((room_id = 100) AND (daterange(check_in, check_out) && '[2030-01-01,2030-01-05)'::daterange))
+   Index Searches: 1
+   Buffers: shared hit=46
+ Planning:
+   Buffers: shared hit=98
+ Planning Time: 0.582 ms
+ Execution Time: 0.652 ms
+(8 rows)
+
+=== Study 1b: same query on a busy period (2024, 14 days), room 100 ===
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using reservation_no_overlap on reservation  (cost=0.29..12.32 rows=2 width=4) (actual time=0.101..0.111 rows=1.00 loops=1)
+   Index Cond: ((room_id = 100) AND (daterange(check_in, check_out) && '[2024-01-01,2024-01-15)'::daterange))
+   Index Searches: 1
+   Buffers: shared hit=5
+ Planning Time: 0.101 ms
+ Execution Time: 0.121 ms
+(6 rows)
+
+=== Study 2: search_available_rooms for hotel 1 (250 rooms) ===
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Function Scan on search_available_rooms  (cost=0.25..10.25 rows=1000 width=76) (actual time=6.629..6.641 rows=250.00 loops=1)
+   Buffers: shared hit=1297
+ Planning Time: 0.030 ms
+ Execution Time: 6.662 ms
+(4 rows)
+
+=== Study 3a: 10,000 status updates WITH the audit trigger ===
+BEGIN
+                                                                                         QUERY PLAN                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on reservation  (cost=4709.76..30938.19 rows=0 width=0) (actual time=417.131..417.134 rows=0.00 loops=1)
+   Buffers: shared hit=127424 read=638 dirtied=119 written=119
+   ->  Hash Semi Join  (cost=4709.76..30938.19 rows=10000 width=70) (actual time=335.056..360.151 rows=10000.00 loops=1)
+         Hash Cond: (reservation.reservation_id = "ANY_subquery".reservation_id)
+         Buffers: shared hit=46884 read=638
+         ->  Seq Scan on reservation  (cost=0.00..23392.96 rows=1037796 width=14) (actual time=0.046..88.325 rows=1000000.00 loops=1)
+               Buffers: shared hit=12377 read=638
+         ->  Hash  (cost=4584.76..4584.76 rows=10000 width=40) (actual time=183.385..183.387 rows=10000.00 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=34507
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.42..4584.76 rows=10000 width=40) (actual time=171.141..181.203 rows=10000.00 loops=1)
+                     Buffers: shared hit=34507
+                     ->  Limit  (cost=0.42..4484.76 rows=10000 width=8) (actual time=171.119..179.398 rows=10000.00 loops=1)
+                           Buffers: shared hit=34507
+                           ->  Index Scan using reservation_pkey on reservation reservation_1  (cost=0.42..42303.86 rows=94336 width=8) (actual time=171.117..178.724 rows=10000.00 loops=1)
+                                 Filter: (status = 'confirmed'::text)
+                                 Rows Removed by Filter: 902983
+                                 Index Searches: 1
+                                 Buffers: shared hit=34507
+ Planning:
+   Buffers: shared hit=51
+ Planning Time: 0.346 ms
+ Trigger trg_reservation_audit: time=126.063 calls=10000
+ Execution Time: 544.184 ms
+(24 rows)
+
+ROLLBACK
+=== Study 3b: the same updates WITHOUT the trigger ===
+BEGIN
+ALTER TABLE
+                                                                                         QUERY PLAN                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Update on reservation  (cost=4699.10..31166.32 rows=0 width=0) (actual time=438.046..438.050 rows=0.00 loops=1)
+   Buffers: shared hit=127539 read=544 dirtied=118 written=118
+   ->  Hash Semi Join  (cost=4699.10..31166.32 rows=10000 width=70) (actual time=358.664..383.749 rows=10000.00 loops=1)
+         Hash Cond: (reservation.reservation_id = "ANY_subquery".reservation_id)
+         Buffers: shared hit=47097 read=544
+         ->  Seq Scan on reservation  (cost=0.00..23606.85 rows=1047285 width=14) (actual time=0.020..93.356 rows=1000000.00 loops=1)
+               Buffers: shared hit=12590 read=544
+         ->  Hash  (cost=4574.10..4574.10 rows=10000 width=40) (actual time=196.000..196.001 rows=10000.00 loops=1)
+               Buckets: 16384  Batches: 1  Memory Usage: 832kB
+               Buffers: shared hit=34507
+               ->  Subquery Scan on "ANY_subquery"  (cost=0.42..4574.10 rows=10000 width=40) (actual time=184.764..194.365 rows=10000.00 loops=1)
+                     Buffers: shared hit=34507
+                     ->  Limit  (cost=0.42..4474.10 rows=10000 width=8) (actual time=184.758..192.709 rows=10000.00 loops=1)
+                           Buffers: shared hit=34507
+                           ->  Index Scan using reservation_pkey on reservation reservation_1  (cost=0.42..42588.91 rows=95198 width=8) (actual time=184.756..192.054 rows=10000.00 loops=1)
+                                 Filter: (status = 'confirmed'::text)
+                                 Rows Removed by Filter: 902983
+                                 Index Searches: 1
+                                 Buffers: shared hit=34507
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.305 ms
+ Execution Time: 438.100 ms
+(23 rows)
+
+ROLLBACK
+=== Check: the trigger is enabled again and the audit table is empty ===
+        tgname         | tgenabled 
+-----------------------+-----------
+ trg_reservation_audit | O
+(1 row)
+
+ audit_rows 
+------------
+          0
+(1 row)
+
