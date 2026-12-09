@@ -14,6 +14,7 @@ Hotel Management System project. This file is for **M1** only.
 | `tests/m1_security_integration.sql`, `m1_security_output.txt` | M1 routines tested with M2 privileges and RLS, and the saved output |
 | `mongo/reviews/seed.js` | Review generation |
 | `mongo/reviews/queries.js` | At least 3 queries, including an aggregation |
+| `performance/m1_booking_performance.sql`, `.md` | Your Part C study: availability check, room search, audit trigger cost |
 | `docs/m1/report.md`, `slides.md`, `commands.md` | Your report and slide sections, and run commands |
 
 **Do not wait for M2:** the reference data is enough for all your tests.
@@ -111,6 +112,7 @@ If port 5432 is already in use, another PostgreSQL is probably running on your m
 | 1 | `m1/booking` | Functions, procedures and concurrency test |
 | 2 | `m1/audit` | The trigger |
 | 3 | `m1/mongo-reviews` | MongoDB |
+| 4 | `m1/performance-booking` | Performance study of your routines (Part C) |
 
 ### A. Starting each branch
 ```bash
@@ -374,8 +376,24 @@ Document model:
 
 **Justification (your part of the half page):** the review page reads ratings, comment and reply together; the data is nested and some fields are optional. In PostgreSQL you could use extra tables or JSONB, so explain the trade-off honestly. You lose foreign keys here: MongoDB does not check that the guest exists in PostgreSQL. The data is also synthetic and does not prove that the guest actually stayed.
 
-## 9. Report, slides and defense
-Write: concurrency, functions and procedures, the trigger, the reviews design, and the run commands in `commands.md`.
+## 9. Task 7: Performance study of your routines (Part C)
+M2 does the main PostgreSQL tuning study. Your contribution measures your own code, in
+`performance/m1_booking_performance.sql`. Run it on a fresh build (1,000,000 reservations):
+```bash
+for i in 1 2 3; do
+  docker exec -i advdb-postgres psql -U student -d hotel_db < performance/m1_booking_performance.sql > performance/m1_run$i.txt 2>&1
+done
+grep -n "Execution Time\|Trigger trg" performance/m1_run*.txt
+```
+Repeat the loop three times (9 runs) and report the median. The script has three studies:
+1. **Availability check:** the plan uses `Index Scan using reservation_no_overlap`, the GiST index created by the `EXCLUDE` constraint (not an index added by you).
+2. **`search_available_rooms`:** one call of `is_room_available` per room (250 for a hotel).
+3. **Audit trigger cost:** 10,000 status updates with and without the trigger, inside `BEGIN ... ROLLBACK`. Use the `Trigger ... time` line, because the two runs are separate executions.
+
+Write the numbers you measured yourself in `performance/m1_booking_performance.md`, with the trade-off (small cost per write against a full audit log). Do not edit M2's performance files.
+
+## 10. Report, slides and defense
+Write: concurrency, functions and procedures, the trigger, the reviews design, the performance study, and the run commands in `commands.md`.
 
 Expected questions (answer in your own words):
 - Why lock `room` and not `reservation`?
@@ -387,9 +405,11 @@ Expected questions (answer in your own words):
 - Why an `AFTER` trigger? Why `SECURITY DEFINER`, and what is its risk?
 - What happens to the audit row on `ROLLBACK`?
 - Why documents and not tables? Why not JSONB?
+- Which index does the availability check use? Who created it? Why is it fast?
+- How much does the audit trigger cost, and why do you accept it?
 - Questions about M2's work: RLS, the materialized view, GIN, reading `EXPLAIN`.
 
-## 10. Checklist
+## 11. Checklist
 - [ ] Push the foundation and invite M2
 - [ ] `is_room_available`
 - [ ] `book_room`, `check_in`, `check_out` and privileges
@@ -399,6 +419,7 @@ Expected questions (answer in your own words):
 - [ ] Documented concurrency test
 - [ ] Tested audit trigger
 - [ ] Reviews seed and at least 3 queries
+- [ ] Performance study (`performance/m1_booking_performance.sql` and `.md`)
 - [ ] `docs/m1/`
 - [ ] All pull requests merged
 
@@ -407,7 +428,7 @@ Expected questions (answer in your own words):
 - [ ] Do a fresh `git clone` in another folder, then `bash scripts/run_sql.sh --reset`
 - [ ] Load both MongoDB seed files and run both query files
 - [ ] Repeat the concurrent booking test, and test `book_room` as a staff user (RLS)
-- [ ] Re-measure performance on the final version, because the trigger and RLS were added
+- [ ] Re-measure performance on the final version, because the trigger and RLS were added (also re-run `performance/m1_booking_performance.sql` and update its numbers)
 - [ ] Test a build from scratch after `down -v` (from the lab folder):
 
 ```bash

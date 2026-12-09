@@ -32,6 +32,13 @@ docker exec -it advdb-postgres psql -U student -d hotel_db
 ```
 The demo commits one reservation. Rebuild with `--reset` before repeating it.
 
+## Performance study
+Run on a fresh build. It uses `ROLLBACK`, so it changes no data.
+```bash
+docker exec -i advdb-postgres psql -U student -d hotel_db < performance/m1_booking_performance.sql
+```
+We ran it 9 times (3 batches of 3) and report the median. Analysis: `performance/m1_booking_performance.md`.
+
 ## MongoDB reviews
 `seed.js` drops and rebuilds the `reviews` collection.
 ```bash

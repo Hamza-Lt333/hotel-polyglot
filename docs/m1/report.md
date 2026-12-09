@@ -162,7 +162,33 @@ real hotel quality, and the reviews do not prove that a guest stayed.
 ![Q3](screenshots/mongo_q3.png)
 ![Q4](screenshots/mongo_q4.png)
 
-## 6. Limitations and what we would change
+## 6. Performance of the booking routines
+
+Measured with `EXPLAIN (ANALYZE, BUFFERS)` on 1,000,000 reservations, median of 9 runs
+(script `performance/m1_booking_performance.sql`, analysis `performance/m1_booking_performance.md`).
+
+| Study | What is measured | Time |
+|---|---|---|
+| 1  | Availability check for one room, free period | 0.67 ms |
+| 1b | Availability check for one room, busy period | 0.11 ms |
+| 2  | `search_available_rooms` for a hotel of 250 rooms | 6.87 ms |
+| 3a | 10,000 status updates with the audit trigger | 585 ms |
+| 3b | The same updates without the trigger | 426 ms |
+
+- **Availability check:** the plan is `Index Scan using reservation_no_overlap`, not a scan
+  of the whole table. This GiST index comes with the exclusion constraint, so the rule that
+  prevents double booking also makes the check fast. We did not add it for the study.
+- **Room search:** the function calls `is_room_available` once per room (250 calls), about
+  0.027 ms each, so the cost grows with the number of rooms of the hotel.
+- **Audit trigger:** `EXPLAIN` reports the trigger alone at about 146 ms for 10,000 calls
+  (about 15 microseconds per row), and the whole update is about 37% slower. The plan of the
+  update itself is the same in both runs, so the difference comes from the trigger and the
+  audit inserts. This is the price of logging every status change, which is acceptable
+  because status changes are rare compared with reads.
+- **Limits:** laptop in a Docker container; 3a and 3b are separate executions, so the cached
+  data differs slightly and the trigger line is the most reliable number.
+
+## 7. Limitations and what we would change
 - `book_room` checks the hotel of `created_by`, but not that it is the logged-in
   staff member, so one could record a booking under a colleague of the same hotel.
 - Staff can insert and update reservations (the procedures run with their
