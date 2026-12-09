@@ -79,3 +79,21 @@ so the two groups are not directly comparable. The audit trigger acts on writes 
 - We did not determine why staff Q3 was slower in the "after" runs.
 - Possible solutions, not tested: a reviewed `SECURITY DEFINER` search function that
   checks the staff member's hotel itself.
+
+## M1 booking routines (added by M1)
+A separate study of the booking routines, on the same 1,000,000-row table: median of 9 runs,
+full details in `m1_booking_performance.md` (script `m1_booking_performance.sql`).
+
+| Study | What is measured | Time |
+|---|---|---|
+| 1  | Availability check, one room, free period | 0.67 ms |
+| 1b | Availability check, one room, busy period | 0.11 ms |
+| 2  | `search_available_rooms`, hotel of 250 rooms | 6.87 ms |
+| 3a | 10,000 status updates with the audit trigger | 585 ms |
+| 3b | The same updates without the trigger | 426 ms |
+
+- The availability check uses `Index Scan using reservation_no_overlap`, the GiST index of the
+  overlap constraint listed in the trade-off table above. It was not added by this study.
+- The audit trigger alone costs about 146 ms for 10,000 rows (about 15 microseconds per row).
+- This is the write cost of the trigger. It is different from the write cost of the three
+  indexes above, which we did not measure.
